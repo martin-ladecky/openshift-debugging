@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openshift-debugging
+  labels:
+    app: openshift-debugging
+    app.kubernetes.io/part-of: openshift-debugging-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openshift-debugging
+  template:
+    metadata:
+      labels:
+        app: openshift-debugging
+    spec:
+      containers:
+        - name: openshift-debugging
+          # Replace with your container registry or OpenShift internal ImageStream reference:
+          # e.g., image-registry.openshift-image-registry.svc:5000/<namespace>/openshift-debugging:latest
+          image: quay.io/martin-ladecky/openshift-debugging:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: jdwp
+              containerPort: 5005
+              protocol: TCP
+          env:
+            # Enables Remote JVM Debugging (JDWP) on port 5005 without suspending startup.
+            # Set suspend=y if you want the pod to wait for the IDE debugger before starting Spring Boot.
+            - name: JAVA_TOOL_OPTIONS
+              value: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            # Tip: When paused on a breakpoint for a long time during a live demo,
+            # increase failureThreshold or temporarily disable livenessProbe so OpenShift
+            # does not restart the pod while you are stepping through code!
+            failureThreshold: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi

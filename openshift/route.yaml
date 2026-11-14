@@ -1,0 +1,15 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: openshift-debugging
+  labels:
+    app: openshift-debugging
+spec:
+  to:
+    kind: Service
+    name: openshift-debugging
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

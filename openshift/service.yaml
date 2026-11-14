@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: openshift-debugging
+  labels:
+    app: openshift-debugging
+spec:
+  selector:
+    app: openshift-debugging
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: jdwp
+      port: 5005
+      targetPort: 5005
+      protocol: TCP

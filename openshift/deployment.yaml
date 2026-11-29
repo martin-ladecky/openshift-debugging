@@ -17,9 +17,8 @@ spec:
     spec:
       containers:
         - name: openshift-debugging
-          # Replace with your container registry or OpenShift internal ImageStream reference:
-          # e.g., image-registry.openshift-image-registry.svc:5000/<namespace>/openshift-debugging:latest
-          image: quay.io/martin-ladecky/openshift-debugging:latest
+          # OpenShift internal ImageStream reference (built via oc start-build):
+          image: image-registry.openshift-image-registry.svc:5000/martin-ladecky-dev/openshift-debugging:latest
           imagePullPolicy: Always
           ports:
             - name: http

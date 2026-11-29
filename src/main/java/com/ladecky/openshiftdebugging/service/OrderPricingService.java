@@ -14,7 +14,7 @@ public class OrderPricingService {
 
 	/**
 	 * Calculates an order quote.
-	 *
+	 * <p>
 	 * DEMO TIP FOR REMOTE DEBUGGING:
 	 * Set a breakpoint on the `discountRatio` calculation below.
 	 * Because `discountPercent / 100` uses integer division, any discount < 100
@@ -29,7 +29,7 @@ public class OrderPricingService {
 		double subtotal = quantity * unitPrice;
 
 		// Intentional bug for remote debugging demo: integer division truncates 15 / 100 to 0!
-		double discountRatio = discountPercent / 100;
+		double discountRatio = (double) discountPercent / 100;
 		double discountAmount = subtotal * discountRatio;
 		double finalTotal = subtotal - discountAmount;
 

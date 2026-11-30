@@ -29,7 +29,7 @@ public class OrderPricingService {
 		double subtotal = quantity * unitPrice;
 
 		// Intentional bug for remote debugging demo: integer division truncates 15 / 100 to 0!
-		double discountRatio = (double) discountPercent / 100;
+		double discountRatio = discountPercent / 100;
 		double discountAmount = subtotal * discountRatio;
 		double finalTotal = subtotal - discountAmount;
 

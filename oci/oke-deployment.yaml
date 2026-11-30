@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openshift-debugging
+  labels:
+    app: openshift-debugging
+    app.kubernetes.io/part-of: openshift-debugging-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openshift-debugging
+  template:
+    metadata:
+      labels:
+        app: openshift-debugging
+    spec:
+      containers:
+        - name: openshift-debugging
+          # Replace with your Oracle Cloud Infrastructure Registry (OCIR) or public registry image:
+          # e.g., <region-key>.ocir.io/<tenancy-namespace>/openshift-debugging:latest
+          image: ghcr.io/martin-ladecky/openshift-debugging:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: jdwp
+              containerPort: 5005
+              protocol: TCP
+          env:
+            # Enables Remote JVM Debugging (JDWP) on port 5005 without suspending startup.
+            - name: JAVA_TOOL_OPTIONS
+              value: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            failureThreshold: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openshift-debugging
+  labels:
+    app: openshift-debugging
+spec:
+  # Use LoadBalancer to expose HTTP port 8080 via an OCI Load Balancer, or keep ClusterIP
+  # and use `kubectl port-forward deployment/openshift-debugging 8080:8080 5005:5005`.
+  type: ClusterIP
+  selector:
+    app: openshift-debugging
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: jdwp
+      port: 5005
+      targetPort: 5005
+      protocol: TCP
